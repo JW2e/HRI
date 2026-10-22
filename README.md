@@ -61,3 +61,12 @@ python run_pipeline.py --planner llm
 - 장면 지식은 시뮬레이터가 주는 정답 정보다. 지각(인식) 단계가 없다.
 - 술어 4개, 모호성 유형 4종만 다룬다.
 - stub 파서는 사전 매칭이라 "정리해줘"의 "줘"를 fetch로 잘못 읽는다. LLM 연결 시 해소 대상.
+
+## 새 서버에서 환경 복구
+1. VESSL workspace 생성 (yonsei-ai-gpu, GPU 1장, PyTorch 2.3.1 이미지)
+2. `bash notebooks/setup_vulkan.sh`   # NVIDIA Vulkan (AI2-THOR 렌더링용)
+3. 패키지 설치
+   pip install ai2thor imageio imageio-ffmpeg
+   pip install --ignore-installed blinker
+   pip install "transformers<4.49" accelerate   # PyTorch 2.3 호환
+4. 확인: `python run_pipeline.py --mock`

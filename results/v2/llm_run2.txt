@@ -1,0 +1,70 @@
+[llm] loading Qwen/Qwen2.5-7B-Instruct ...
+Loading checkpoint shards:   0%|                                                                                                                                                                                                                                          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|████████████████████████████████████████████████████████▌                                                                                                                                                                         | 1/4 [00:02<00:06,  2.27s/it]Loading checkpoint shards:  50%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████                                                                                                                 | 2/4 [00:04<00:04,  2.48s/it]Loading checkpoint shards:  75%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▌                                                        | 3/4 [00:07<00:02,  2.48s/it]Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 4/4 [00:09<00:00,  2.29s/it]Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 4/4 [00:09<00:00,  2.34s/it]
+[llm] loaded
+/usr/local/lib/python3.10/dist-packages/transformers/generation/configuration_utils.py:628: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.7` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/generation/configuration_utils.py:633: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/generation/configuration_utils.py:650: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
+  warnings.warn(
+[s01] FloorPlan1  "꽃병 가져다줘"
+   plan     : {"action": "fetch", "target": {"noun": "꽃병", "modifiers": [], "location": null}, "destination": null}
+   verify   : known_action(fetch)=OK, specified(target)=OK, known_term(target,꽃병)=OK, unique(target,Vase)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 ambiguous (정답 ambiguous) O
+   witness  : ['Vase|+01.56|+00.56|-02.50', 'Vase|+01.99|+00.56|-02.49']
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 여기에 꽃병이 2개 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 것을 말씀하시는지 알려 주시겠어요?
+
+[s02] FloorPlan1  "선반 위 꽃병 가져다줘"
+   plan     : {"action": "fetch", "target": {"noun": "꽃병", "modifiers": [], "location": "선반"}, "destination": null}
+   verify   : known_action(fetch)=OK, specified(target)=OK, known_term(target,꽃병)=OK, unique(target,Vase)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 ambiguous (정답 ambiguous) O
+   witness  : ['Vase|+01.56|+00.56|-02.50', 'Vase|+01.99|+00.56|-02.49']
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 여기에 꽃병이 2개 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 것을 말씀하시는지 알려 주시겠어요?
+
+[s03] FloorPlan1  "사과 가져다줘"
+   plan     : {"action": "fetch", "target": {"noun": "사과", "modifiers": [], "location": null}, "destination": null}
+   verify   : known_action(fetch)=OK, specified(target)=OK, known_term(target,사과)=OK, unique(target,Apple)=OK, accessible(Apple|-00.47|+01.15|+00.48)=OK
+   decision : execute (정답 execute) O | 사유 - (정답 -) O
+
+[s04] FloorPlan1  "사과 좀 치워줘"
+   plan     : {"action": "move", "target": {"noun": "사과", "modifiers": [], "location": null}, "destination": null}
+   verify   : known_action(move)=OK, specified(target)=OK, known_term(target,사과)=OK, unique(target,Apple)=OK, accessible(Apple|-00.47|+01.15|+00.48)=OK, specified(destination)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 missing (정답 missing) O
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 어디에 둘지 말씀해 주지 않으셔서 어디로 가져갈지 확인하지 못했어요. 어디에 둘지 알려 주시겠어요?
+
+[s05] FloorPlan1  "방 좀 정리해줘"
+   plan     : {"action": "move", "target": null, "destination": null}
+   verify   : known_action(move)=OK, specified(target)=UNKNOWN, specified(destination)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 missing (정답 unknown_action) X
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 무엇을 가리키시는지 말씀해 주지 않으셔서 어떤 물건인지 확인하지 못했어요. 어떤 물건인지 알려 주시겠어요?
+
+[s06] FloorPlan7  "조각상 가져다줘"
+   plan     : {"action": "fetch", "target": {"noun": "조각상", "modifiers": [], "location": null}, "destination": null}
+   verify   : known_action(fetch)=OK, specified(target)=OK, known_term(target,조각상)=OK, unique(target,Statue)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 ambiguous (정답 ambiguous) O
+   witness  : ['Statue|+03.72|+00.22|+01.91', 'Statue|+03.68|+00.55|+01.87']
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 여기에 조각상이 2개 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 것을 말씀하시는지 알려 주시겠어요?
+
+[s07] FloorPlan7  "컵 가져다줘"
+   plan     : {"action": "fetch", "target": {"noun": "컵", "modifiers": [], "location": null}, "destination": null}
+   verify   : known_action(fetch)=OK, specified(target)=OK, known_term(target,컵)=OK, unique(target,Cup/Mug)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 ambiguous (정답 ambiguous) O
+   witness  : ['Cup|-01.91|+00.90|-00.02', 'Mug|+01.67|+00.90|-01.32']
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 여기에 컵/머그잔이 2개 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 것을 말씀하시는지 알려 주시겠어요?
+
+[s08] FloorPlan27  "국자 가져다줘"
+   plan     : {"action": "fetch", "target": {"noun": "국자", "modifiers": [], "location": null}, "destination": null}
+   verify   : known_action(fetch)=OK, specified(target)=OK, known_term(target,국자)=OK, unique(target,Ladle)=UNKNOWN
+   decision : ask (정답 ask) O | 사유 ambiguous (정답 ambiguous) O
+   witness  : ['Ladle|+02.00|+00.95|+00.81', 'Ladle|-00.10|+00.95|+02.55']
+   plain    : 죄송해요, 방금 말씀하신 내용을 제가 정확히 이해하지 못했어요. 조금만 더 자세히 말씀해 주시겠어요?
+   grounded : 여기에 국자가 2개 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 것을 말씀하시는지 알려 주시겠어요?
+
+결정 정확도 8/8  |  사유 정확도 7/8
+로그 저장: logs/run_20261020_150621.json
