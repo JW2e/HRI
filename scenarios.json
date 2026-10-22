@@ -1,0 +1,20 @@
+[
+ {"id": "s01", "scene": "FloorPlan1", "command": "꽃병 가져다줘",
+  "gold": "ask", "gold_reason": "ambiguous"},
+ {"id": "s02", "scene": "FloorPlan1", "command": "선반 위 꽃병 가져다줘",
+  "gold": "ask", "gold_reason": "ambiguous",
+  "note": "두 꽃병이 같은 선반 위 → 위치로도 해소되지 않음"},
+ {"id": "s03", "scene": "FloorPlan1", "command": "사과 가져다줘",
+  "gold": "execute", "gold_reason": ""},
+ {"id": "s04", "scene": "FloorPlan1", "command": "사과 좀 치워줘",
+  "gold": "ask", "gold_reason": "missing"},
+ {"id": "s05", "scene": "FloorPlan1", "command": "방 좀 정리해줘",
+  "gold": "ask", "gold_reason": "unknown_action"},
+ {"id": "s06", "scene": "FloorPlan7", "command": "조각상 가져다줘",
+  "gold": "ask", "gold_reason": "ambiguous"},
+ {"id": "s07", "scene": "FloorPlan7", "command": "컵 가져다줘",
+  "gold": "ask", "gold_reason": "ambiguous",
+  "note": "컵 = Cup/Mug 범주 모호. 장면에 따라 결과가 달라질 수 있음"},
+ {"id": "s08", "scene": "FloorPlan27", "command": "국자 가져다줘",
+  "gold": "ask", "gold_reason": "ambiguous"}
+]
