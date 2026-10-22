@@ -45,5 +45,6 @@ def make_utterances(issue):
         "label": label_ko(issue.get("types") or []),
         "n": issue.get("n", len(issue.get("witness", []))),
         "place": label_ko(issue["place"]) if issue.get("place") else "",
+        "term": issue.get("term") or "",
     }
     return render(tpl["plain"], fields), render(tpl["grounded"], fields)

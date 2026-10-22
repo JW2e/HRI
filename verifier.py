@@ -56,10 +56,18 @@ def known_action(plan):
 # ── 술어 2: 필수 슬롯이 채워졌는가 ───────────────────────────
 def specified(plan, slot):
     ref = plan.get(slot)
-    filled = ref is not None and (ref.get("type") or ref.get("types"))
-    if filled:
+    if ref is not None and ref.get("noun"):
         return _r("specified", [slot], OK)
     return _r("specified", [slot], UNKNOWN, reason="missing", slot=slot)
+
+
+# ── 술어 3: 로봇이 아는 말인가 (사전 접지 성공 여부) ─────────
+def known_term(ref, slot):
+    """LLM이 뽑은 표층 표현이 기호 사전에 접지되었는지 확인."""
+    if ref.get("types"):
+        return _r("known_term", [slot, ref.get("noun")], OK)
+    return _r("known_term", [slot, ref.get("noun")], UNKNOWN,
+              reason="unknown_term", term=ref.get("noun"), slot=slot)
 
 
 # ── 술어 3: 대상이 하나로 특정되는가 ─────────────────────────
@@ -94,17 +102,26 @@ def accessible(objects, obj_id):
 
 # ── 전체 검증 ────────────────────────────────────────────────
 def verify(objects, plan):
-    results = [known_action(plan)]
+    """plan은 표층 표현(noun 등). 여기서 기호 사전으로 접지한 뒤 술어를 평가한다."""
+    from grounding import ground
+    gplan = ground(plan)
+
+    results = [known_action(gplan)]
     if results[0]["value"] != OK:
         return results                      # 동작을 모르면 슬롯 검사 의미 없음
 
-    for slot in ACTION_SCHEMA[plan["action"]]:
-        s = specified(plan, slot)
+    for slot in ACTION_SCHEMA[gplan["action"]]:
+        s = specified(gplan, slot)
         results.append(s)
         if s["value"] != OK:
             continue
 
-        u = unique(objects, plan[slot], slot)
+        k = known_term(gplan[slot], slot)
+        results.append(k)
+        if k["value"] != OK:
+            continue
+
+        u = unique(objects, gplan[slot], slot)
         results.append(u)
         if u["value"] == OK and slot == "target":
             results.append(accessible(objects, u["witness"][0]))

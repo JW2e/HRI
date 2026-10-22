@@ -73,6 +73,10 @@ UTTERANCE = {
         "plain": PLAIN,
         "grounded": "{label#이} 닫힌 {place} 안에 있어서 바로 꺼낼 수 있을지 확인하지 못했어요. {place#를} 열어도 될지 알려 주시겠어요?",
     },
+    "unknown_term": {
+        "plain": PLAIN,
+        "grounded": "말씀하신 \"{term}\"이(가) 제가 아는 물건 이름에 없어서 무엇을 가리키시는지 확인하지 못했어요. 다른 이름으로 말씀해 주시겠어요?",
+    },
     "none": {
         "plain": PLAIN,
         "grounded": "말씀하신 {label#를} 이 방에서는 찾지 못해서 어떤 물건인지 확인하지 못했어요. 어디에 있는지 알려 주시겠어요?",
