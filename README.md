@@ -70,3 +70,67 @@ python run_pipeline.py --planner llm
    pip install --ignore-installed blinker
    pip install "transformers<4.49" accelerate   # PyTorch 2.3 호환
 4. 확인: `python run_pipeline.py --mock`
+
+---
+
+## 영상 제작 (yeonhee 브랜치)
+
+시나리오 4개(그릇·머그·꽃병·팬)의 되묻기 영상을 파이프라인 로그에서 자동으로 만든다. 시나리오별로 문장이나 동작을 직접 쓰지 않고, 검증기 결과가 문장이 되고 그 문장이 자막이 된다.
+
+### 시나리오
+
+| id | 장면 | 명령(영어) | 후보가 다른 점 | attr 문장 |
+|---|---|---|---|---|
+| bowl_F6 | FloorPlan6 | Place the bowl in the fridge | 한 그릇만 `isDirty` | 있음 |
+| mug_F1 | FloorPlan1 | Move the mug to the sink | 한 컵만 커피가 듦 | 있음 |
+| vase_F206 | FloorPlan206 | Move the vase to the coffee table | 메타데이터상 차이 없음(색만 다름) | 없음 |
+| pan_F8 | FloorPlan8 | Place the pan on the counter | 한 팬만 `Hot` | 있음 |
+
+한국어 명령은 `scenarios_ours.json`에 있다. `<id>_normal`은 후보가 1개인 정상 변형이며 판정만 확인한다(영상 없음).
+
+### 흐름
+
+```
+export_scenes.py → scenes/<id>.json → run_ours.py → logs/run_ours_*.json → video_engine.py → videos/*.mp4
+                                        (run_pipeline.run_one 재사용,
+                                         장면 공급자만 JSON 읽기로 교체)
+```
+
+발화는 세 가지다.
+
+- `plain`: 근거 없는 일반 되묻기 (고정 문장)
+- `grounded`: 후보 개수만 말함
+- `attr`: 후보가 다른 속성을 말함. 검증기의 `unique` 술어가 `differs_on`을 내보내고 `utterance.make_attr_utterance`가 문장을 채운다. 비교 순서는 액체, 더러움, 온도.
+
+### 이 브랜치에서 바뀐 것
+
+| 파일 | 구분 | 내용 |
+|---|---|---|
+| `verifier.py` | 수정 | `differs_on()` 추가. 판정 로직은 그대로 |
+| `utterance.py` | 수정 | `make_attr_utterance()` 추가. 기존 plain/grounded 그대로 |
+| `tables.py` | 수정 | 속성 비교 함수(`attr_value`, `describe_state`), 템플릿, 라벨 머그컵 |
+| `grounding.py` | 수정 | 접지 보강 |
+| `run_ours.py`, `export_scenes.py`, `scenarios_ours.json`, `scenes/` | 새 파일 | 우리 시나리오 실행과 장면 저장 |
+| `scene_setup.py` | 새 파일 | 시나리오별 장면 세팅 |
+| `video_engine.py` | 새 파일 | 시뮬레이션 캐시와 영상 합성 |
+| `run_sims.py` | 새 파일 | 시뮬레이터가 멈출 때 자동 재시도 |
+
+속성 문장을 추가한 뒤에도 결정 8/8, 사유 8/8이며 판정·witness·plain 문장은 이전 로그와 같다.
+
+### 영상 만드는 법
+
+```
+python3 run_ours.py                        # 판정과 문장 로그 생성 (--planner llm 가능)
+bash <thor 실행 스크립트> video_engine.py --log logs/<로그>.json [--only mug_F1] [--resim]
+```
+
+- 시뮬레이션은 시나리오당 한 번만 하고 `sim_cache/`에 저장한다. 조건별 영상은 같은 프레임에 자막만 바꿔 합성한다.
+- 타임라인: 처음 정지 1초, 3인칭 이동, 1인칭 전환, 되묻기 정지 6초. 8fps, 720×720. 상수는 `video_engine.py` 위쪽(`FPS`, `NI`, `NH`).
+- 팬의 김은 PIL 오버레이이며 모든 조건에 같다.
+- 시뮬레이터가 특정 칸에서 멈추면 `python3 run_sims.py <로그> <id>`로 그 칸을 건너뛰고 재시도한다.
+
+### 환경과 주의
+
+- AI2-THOR는 화면이 필요하므로 xvfb로 실행한다. 한글 자막에는 `fonts-nanum`이 필요하다.
+- `sim_cache/`, `videos/`는 용량이 커서 git에 올리지 않는다. 로그와 장면 JSON(`scenes/`)이 있으면 다시 만들 수 있다.
+- 꽃병은 속성 차이가 없어 `attr` 영상이 없다. 정답(gold) 라벨은 임시이고, LLM 파서와 명령을 달리 표현했을 때의 평가는 아직 하지 않았다.

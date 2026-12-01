@@ -3,3 +3,7 @@ __pycache__/
 logs/
 *.zip
 *.run
+sim_cache/
+videos/
+_b/
+_bak_attr/
