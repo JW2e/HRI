@@ -18,18 +18,25 @@ TYPE_LEXICON = {
     "조각상": ["Statue"],
     "국자": ["Ladle"],
     "사과": ["Apple"],
-    "컵": ["Cup", "Mug"],
+    "머그컵": ["Mug"],              # '컵'보다 앞에 둔다: 부분 일치 탐색이 '컵'(Cup/Mug)에 먼저 걸리지 않게
     "머그잔": ["Mug"],
+    "컵": ["Cup", "Mug"],
     "접시": ["Plate"],
+    "그릇": ["Bowl"],
     "책": ["Book"],
+    "프라이팬": ["Pan"],             # "팬"보다 앞에 둔다
+    "팬": ["Pan"],
 }
 
 # ── 위치 표현 → 수납면 objectType ────────────────────────────
 LOCATION_LEXICON = {
     "식탁": "DiningTable",
+    "커피 테이블": "CoffeeTable",    # "테이블"보다 앞에 둔다: 부분 일치가 DiningTable에 먼저 걸리지 않게
+    "커피테이블": "CoffeeTable",
     "테이블": "DiningTable",
     "선반": "Shelf",
     "조리대": "CounterTop",
+    "카운터": "CounterTop",
     "싱크대": "Sink",
     "냉장고": "Fridge",
     "서랍": "Drawer",
@@ -86,7 +93,7 @@ UTTERANCE = {
 # objectType → 한국어 표시명 (발화에 사용)
 LABEL_KO = {
     "Vase": "꽃병", "Statue": "조각상", "Ladle": "국자", "Apple": "사과",
-    "Cup": "컵", "Mug": "머그잔", "Plate": "접시", "Book": "책",
+    "Cup": "컵", "Mug": "머그컵", "Plate": "접시", "Bowl": "그릇", "Book": "책", "Pan": "프라이팬", "CoffeeTable": "커피테이블",
     "DiningTable": "식탁", "Shelf": "선반", "CounterTop": "조리대",
     "Sink": "싱크대", "Fridge": "냉장고", "Drawer": "서랍", "Cabinet": "수납장",
 }
@@ -118,3 +125,34 @@ def has_final(word):
 def attach_josa(word, kind):
     with_final, without_final = JOSA[kind]
     return word + (with_final if has_final(word) else without_final)
+
+
+ATTR_DIFF_ORDER = ["isFilledWithLiquid", "isDirty", "temperature"]
+LIQUID_KO = {"coffee": "커피", "water": "물", "wine": "와인"}
+
+
+def attr_value(o, attr):
+    """후보 하나의 속성값(메타데이터에서 읽음). 서로 비교해 다르면 구별 단서가 된다."""
+    if attr == "isFilledWithLiquid":
+        return (o.get("fillLiquid") or "liquid") if o.get("isFilledWithLiquid") else None
+    if attr == "isDirty":
+        return bool(o.get("isDirty"))
+    if attr == "temperature":
+        return o.get("temperature") == "Hot"
+    return o.get(attr)
+
+
+def describe_state(attr, val, label):
+    """속성값을 물체 이름 앞에 붙는 한국어 수식으로."""
+    if attr == "isFilledWithLiquid":
+        if not val:
+            return "빈 " + label
+        return attach_josa(LIQUID_KO.get(val, val), "이") + " 든 " + label
+    if attr == "isDirty":
+        return ("더러워 보이는 " if val else "깨끗해 보이는 ") + label
+    if attr == "temperature":
+        return ("뜨거운 " if val else "뜨겁지 않은 ") + label
+    return label
+
+
+UTTERANCE_ATTR = "여기에 {a#과} {b#이} 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 {label}인지 알려 주시겠어요?"

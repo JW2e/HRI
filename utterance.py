@@ -12,7 +12,7 @@ grounded 문장은 LLM이 생성하지 않는다. 술어 평가 결과에서 기
 """
 
 import re
-from tables import UTTERANCE, attach_josa, label_ko
+from tables import UTTERANCE, UTTERANCE_ATTR, attach_josa, label_ko, describe_state
 
 _FIELD = re.compile(r"\{(\w+)(?:#(\w+))?\}")
 
@@ -48,3 +48,17 @@ def make_utterances(issue):
         "term": issue.get("term") or "",
     }
     return render(tpl["plain"], fields), render(tpl["grounded"], fields)
+
+
+def make_attr_utterance(issue):
+    """후보가 서로 다른 속성(differs_on)을 짚는 문장. 검증기가 근거를 주지 않으면 None."""
+    d = (issue or {}).get("differs_on")
+    if not d or issue.get("reason") != "ambiguous":
+        return None
+    vals = list(d["values"].values())
+    if len(vals) != 2 or str(vals[0]) == str(vals[1]):
+        return None
+    vals.sort(key=lambda x: (1 if x else 0, str(x)))
+    label = label_ko(issue.get("types") or [])
+    a, b = (describe_state(d["attr"], x, label) for x in vals)
+    return render(UTTERANCE_ATTR, {"a": a, "b": b, "label": label})

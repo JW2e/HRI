@@ -13,7 +13,7 @@ verifier.py — 기호적 검증기.
 시나리오/장면 번호를 코드에 넣지 않는다. 새 시나리오는 scenarios.json에만 추가.
 """
 
-from tables import ACTION_SCHEMA, SUPPORTED_ACTIONS, LABEL_KO
+from tables import ACTION_SCHEMA, SUPPORTED_ACTIONS, LABEL_KO, ATTR_DIFF_ORDER, attr_value
 
 OK, UNKNOWN, CONFLICT = "OK", "UNKNOWN", "CONFLICT"
 
@@ -23,6 +23,17 @@ def _r(predicate, args, value, witness=None, reason="", **extra):
            "witness": witness or [], "reason": reason}
     out.update(extra)
     return out
+
+
+def differs_on(cand):
+    """후보들이 서로 다른 첫 속성(ATTR_DIFF_ORDER 순서). 없으면 None."""
+    if len(cand) < 2:
+        return None
+    for attr in ATTR_DIFF_ORDER:
+        vals = [attr_value(o, attr) for o in cand]
+        if len(set(str(x) for x in vals)) > 1:
+            return {"attr": attr, "values": {o["objectId"]: x for o, x in zip(cand, vals)}}
+    return None
 
 
 def _surface_type(receptacle_id):
@@ -81,7 +92,8 @@ def unique(objects, ref, slot):
         return _r("unique", args, OK, witness=ids)
     if len(ids) == 0:
         return _r("unique", args, CONFLICT, reason="none", types=types)
-    return _r("unique", args, UNKNOWN, witness=ids, reason="ambiguous", types=types, n=len(ids))
+    return _r("unique", args, UNKNOWN, witness=ids, reason="ambiguous", types=types, n=len(ids),
+              differs_on=differs_on(cand))
 
 
 # ── 술어 4: 닫힌 수납장 안이 아닌가 (관계를 따라가는 술어) ────
