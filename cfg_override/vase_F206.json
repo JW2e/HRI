@@ -1,0 +1,19 @@
+{
+ "start": [
+  10,
+  4
+ ],
+ "waypoints": [
+  [
+   10,
+   -2
+  ]
+ ],
+ "final": [
+  4,
+  -2
+ ],
+ "final_yaw": 240,
+ "final_hor": 30,
+ "zmax": 1.4
+}

@@ -1,0 +1,1132 @@
+[
+ {
+  "id": "bowl_F6",
+  "scene": "bowl_F6",
+  "command": "Put the bowl in the fridge.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "bowl",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "fridge",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "bowl"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Bowl"
+    ],
+    "value": "UNKNOWN",
+    "witness": [
+     "Bowl|-02.51|+00.59|-00.78",
+     "Bowl|-02.65|+01.53|-00.09"
+    ],
+    "reason": "ambiguous",
+    "types": [
+     "Bowl"
+    ],
+    "n": 2,
+    "differs_on": {
+     "attr": "isDirty",
+     "values": {
+      "Bowl|-02.51|+00.59|-00.78": false,
+      "Bowl|-02.65|+01.53|-00.09": true
+     }
+    }
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "fridge"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "Fridge"
+    ],
+    "value": "OK",
+    "witness": [
+     "Fridge|-02.48|+00.00|-00.78"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "ask",
+  "issue_reason": "ambiguous",
+  "witness": [
+   "Bowl|-02.51|+00.59|-00.78",
+   "Bowl|-02.65|+01.53|-00.09"
+  ],
+  "utterance_plain": "Sorry, I'm not sure what you meant. Could you clarify?",
+  "utterance_grounded": "Sorry, there are two bowls here, so I'm not sure which one you meant. Could you tell me which one?",
+  "gold": "ask",
+  "gold_reason": "ambiguous",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Bowl|-02.51|+00.59|-00.78",
+    "Bowl|-02.65|+01.53|-00.09"
+   ],
+   "fingerprint": [
+    [
+     "Bowl|-02.51|+00.59|-00.78",
+     0.85,
+     -1.32,
+     [
+      "CounterTop|+00.47|+00.95|-01.63"
+     ]
+    ],
+    [
+     "Bowl|-02.65|+01.53|-00.09",
+     0.92,
+     -1.82,
+     [
+      "CounterTop|+00.47|+00.95|-01.63"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "bowl_F6_normal",
+  "scene": "bowl_F6_normal",
+  "command": "Put the bowl in the fridge.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "bowl",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "fridge",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "bowl"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Bowl"
+    ],
+    "value": "OK",
+    "witness": [
+     "Bowl|-02.51|+00.59|-00.78"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "accessible",
+    "args": [
+     "Bowl|-02.51|+00.59|-00.78"
+    ],
+    "value": "OK",
+    "witness": [
+     "Bowl|-02.51|+00.59|-00.78"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "fridge"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "Fridge"
+    ],
+    "value": "OK",
+    "witness": [
+     "Fridge|-02.48|+00.00|-00.78"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "execute",
+  "issue_reason": "",
+  "witness": [],
+  "utterance_plain": null,
+  "utterance_grounded": null,
+  "gold": "execute",
+  "gold_reason": "",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Bowl|-02.51|+00.59|-00.78"
+   ],
+   "fingerprint": [
+    [
+     "Bowl|-02.51|+00.59|-00.78",
+     0.85,
+     -1.32,
+     [
+      "CounterTop|+00.47|+00.95|-01.63"
+     ]
+    ],
+    [
+     "Bowl|-02.65|+01.53|-00.09",
+     0.92,
+     -1.82,
+     [
+      "CounterTop|+00.47|+00.95|-01.63"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "mug_F1",
+  "scene": "mug_F1",
+  "command": "Put the mug in the sink.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "mug",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "sink",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "mug"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Mug"
+    ],
+    "value": "UNKNOWN",
+    "witness": [
+     "Mug|-00.28|+01.79|-02.58",
+     "Mug|+01.54|+00.56|-02.64"
+    ],
+    "reason": "ambiguous",
+    "types": [
+     "Mug"
+    ],
+    "n": 2,
+    "differs_on": {
+     "attr": "isFilledWithLiquid",
+     "values": {
+      "Mug|-00.28|+01.79|-02.58": null,
+      "Mug|+01.54|+00.56|-02.64": "coffee"
+     }
+    }
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "sink"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "Sink"
+    ],
+    "value": "OK",
+    "witness": [
+     "Sink|-01.90|+00.97|-01.50"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "ask",
+  "issue_reason": "ambiguous",
+  "witness": [
+   "Mug|-00.28|+01.79|-02.58",
+   "Mug|+01.54|+00.56|-02.64"
+  ],
+  "utterance_plain": "Sorry, I'm not sure what you meant. Could you clarify?",
+  "utterance_grounded": "Sorry, there are two mugs here, so I'm not sure which one you meant. Could you tell me which one?",
+  "gold": "ask",
+  "gold_reason": "ambiguous",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Mug|-00.28|+01.79|-02.58",
+    "Mug|+01.54|+00.56|-02.64"
+   ],
+   "fingerprint": [
+    [
+     "Mug|+01.54|+00.56|-02.64",
+     -1.86,
+     -0.62,
+     [
+      "CounterTop|-01.87|+00.95|-01.21"
+     ]
+    ],
+    [
+     "Mug|-00.28|+01.79|-02.58",
+     -1.63,
+     -1.07,
+     [
+      "CounterTop|-01.87|+00.95|-01.21"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "mug_F1_normal",
+  "scene": "mug_F1_normal",
+  "command": "Put the mug in the sink.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "mug",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "sink",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "mug"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Mug"
+    ],
+    "value": "OK",
+    "witness": [
+     "Mug|-00.28|+01.79|-02.58"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "accessible",
+    "args": [
+     "Mug|-00.28|+01.79|-02.58"
+    ],
+    "value": "OK",
+    "witness": [
+     "Mug|-00.28|+01.79|-02.58"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "sink"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "Sink"
+    ],
+    "value": "OK",
+    "witness": [
+     "Sink|-01.90|+00.97|-01.50"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "execute",
+  "issue_reason": "",
+  "witness": [],
+  "utterance_plain": null,
+  "utterance_grounded": null,
+  "gold": "execute",
+  "gold_reason": "",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Mug|-00.28|+01.79|-02.58"
+   ],
+   "fingerprint": [
+    [
+     "Mug|+01.54|+00.56|-02.64",
+     -1.86,
+     -0.62,
+     [
+      "CounterTop|-01.87|+00.95|-01.21"
+     ]
+    ],
+    [
+     "Mug|-00.28|+01.79|-02.58",
+     -1.63,
+     -1.07,
+     [
+      "CounterTop|-01.87|+00.95|-01.21"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "vase_F206",
+  "scene": "vase_F206",
+  "command": "Move the vase to the coffee table.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "vase",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "coffee table",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "vase"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Vase"
+    ],
+    "value": "UNKNOWN",
+    "witness": [
+     "Vase|-00.02|+00.17|-02.26",
+     "Vase|-01.59|+00.17|-00.53"
+    ],
+    "reason": "ambiguous",
+    "types": [
+     "Vase"
+    ],
+    "n": 2,
+    "differs_on": null
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "coffee table"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "CoffeeTable"
+    ],
+    "value": "OK",
+    "witness": [
+     "CoffeeTable|+00.02|00.00|-01.11"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "ask",
+  "issue_reason": "ambiguous",
+  "witness": [
+   "Vase|-00.02|+00.17|-02.26",
+   "Vase|-01.59|+00.17|-00.53"
+  ],
+  "utterance_plain": "Sorry, I'm not sure what you meant. Could you clarify?",
+  "utterance_grounded": "Sorry, there are two vases here, so I'm not sure which one you meant. Could you tell me which one?",
+  "gold": "ask",
+  "gold_reason": "ambiguous",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Vase|-00.02|+00.17|-02.26",
+    "Vase|-01.59|+00.17|-00.53"
+   ],
+   "fingerprint": [
+    [
+     "Vase|-00.02|+00.17|-02.26",
+     -0.02,
+     -2.26,
+     [
+      "Floor|+00.00|+00.00|+00.00",
+      "Shelf|-00.03|+00.44|-02.38"
+     ]
+    ],
+    [
+     "Vase|-01.59|+00.17|-00.53",
+     -1.59,
+     -0.53,
+     [
+      "Floor|+00.00|+00.00|+00.00",
+      "Shelf|-01.74|+00.30|-00.48"
+     ]
+    ],
+    [
+     "Vase|-01.81|+01.62|-02.58",
+     -1.81,
+     -2.58,
+     [
+      "Shelf|-01.83|+01.74|-02.36"
+     ]
+    ],
+    [
+     "Vase|-01.82|+01.62|-02.33",
+     -1.82,
+     -2.33,
+     [
+      "Shelf|-01.83|+01.74|-02.36"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "vase_F206_normal",
+  "scene": "vase_F206_normal",
+  "command": "Move the vase to the coffee table.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "vase",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "coffee table",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "vase"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Vase"
+    ],
+    "value": "OK",
+    "witness": [
+     "Vase|-00.02|+00.17|-02.26"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "accessible",
+    "args": [
+     "Vase|-00.02|+00.17|-02.26"
+    ],
+    "value": "OK",
+    "witness": [
+     "Vase|-00.02|+00.17|-02.26"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "coffee table"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "CoffeeTable"
+    ],
+    "value": "OK",
+    "witness": [
+     "CoffeeTable|+00.02|00.00|-01.11"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "execute",
+  "issue_reason": "",
+  "witness": [],
+  "utterance_plain": null,
+  "utterance_grounded": null,
+  "gold": "execute",
+  "gold_reason": "",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Vase|-00.02|+00.17|-02.26"
+   ],
+   "fingerprint": [
+    [
+     "Vase|-00.02|+00.17|-02.26",
+     -0.02,
+     -2.26,
+     [
+      "Floor|+00.00|+00.00|+00.00",
+      "Shelf|-00.03|+00.44|-02.38"
+     ]
+    ],
+    [
+     "Vase|-01.59|+00.17|-00.53",
+     -1.59,
+     -0.53,
+     [
+      "Floor|+00.00|+00.00|+00.00",
+      "Shelf|-01.74|+00.30|-00.48"
+     ]
+    ],
+    [
+     "Vase|-01.81|+01.62|-02.58",
+     -1.81,
+     -2.58,
+     [
+      "Shelf|-01.83|+01.74|-02.36"
+     ]
+    ],
+    [
+     "Vase|-01.82|+01.62|-02.33",
+     -1.82,
+     -2.33,
+     [
+      "Shelf|-01.83|+01.74|-02.36"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "pan_F8",
+  "scene": "pan_F8",
+  "command": "Place the pan on the counter.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "pan",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "counter",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "pan"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Pan"
+    ],
+    "value": "UNKNOWN",
+    "witness": [
+     "Pan|+01.63|+01.16|-00.66",
+     "Pan|-02.08|+00.91|+00.20"
+    ],
+    "reason": "ambiguous",
+    "types": [
+     "Pan"
+    ],
+    "n": 2,
+    "differs_on": {
+     "attr": "temperature",
+     "values": {
+      "Pan|+01.63|+01.16|-00.66": false,
+      "Pan|-02.08|+00.91|+00.20": true
+     }
+    }
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "counter"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "CounterTop"
+    ],
+    "value": "OK",
+    "witness": [
+     "CounterTop|-01.97|+00.95|-01.71"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "ask",
+  "issue_reason": "ambiguous",
+  "witness": [
+   "Pan|+01.63|+01.16|-00.66",
+   "Pan|-02.08|+00.91|+00.20"
+  ],
+  "utterance_plain": "Sorry, I'm not sure what you meant. Could you clarify?",
+  "utterance_grounded": "Sorry, there are two pans here, so I'm not sure which one you meant. Could you tell me which one?",
+  "gold": "ask",
+  "gold_reason": "ambiguous",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Pan|+01.63|+01.16|-00.66",
+    "Pan|-02.08|+00.91|+00.20"
+   ],
+   "fingerprint": [
+    [
+     "Pan|+01.63|+01.16|-00.66",
+     -1.08,
+     -1.53,
+     [
+      "StoveBurner|-01.08|+00.94|-01.53"
+     ]
+    ],
+    [
+     "Pan|-02.08|+00.91|+00.20",
+     -1.08,
+     -1.81,
+     [
+      "StoveBurner|-01.08|+00.94|-01.81"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ },
+ {
+  "id": "pan_F8_normal",
+  "scene": "pan_F8_normal",
+  "command": "Place the pan on the counter.",
+  "plan": {
+   "action": "move",
+   "target": {
+    "noun": "pan",
+    "modifiers": [],
+    "location": null
+   },
+   "destination": {
+    "noun": "counter",
+    "modifiers": [],
+    "location": null
+   }
+  },
+  "verify": [
+   {
+    "predicate": "known_action",
+    "args": [
+     "move"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "target"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "target",
+     "pan"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "target",
+     "Pan"
+    ],
+    "value": "OK",
+    "witness": [
+     "Pan|+01.63|+01.16|-00.66"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "accessible",
+    "args": [
+     "Pan|+01.63|+01.16|-00.66"
+    ],
+    "value": "OK",
+    "witness": [
+     "Pan|+01.63|+01.16|-00.66"
+    ],
+    "reason": ""
+   },
+   {
+    "predicate": "specified",
+    "args": [
+     "destination"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "known_term",
+    "args": [
+     "destination",
+     "counter"
+    ],
+    "value": "OK",
+    "witness": [],
+    "reason": ""
+   },
+   {
+    "predicate": "unique",
+    "args": [
+     "destination",
+     "CounterTop"
+    ],
+    "value": "OK",
+    "witness": [
+     "CounterTop|-01.97|+00.95|-01.71"
+    ],
+    "reason": ""
+   }
+  ],
+  "decision": "execute",
+  "issue_reason": "",
+  "witness": [],
+  "utterance_plain": null,
+  "utterance_grounded": null,
+  "gold": "execute",
+  "gold_reason": "",
+  "scene_meta": {
+   "seed": 2,
+   "candidates": [
+    "Pan|+01.63|+01.16|-00.66"
+   ],
+   "fingerprint": [
+    [
+     "Pan|+01.63|+01.16|-00.66",
+     -1.08,
+     -1.53,
+     [
+      "StoveBurner|-01.08|+00.94|-01.53"
+     ]
+    ],
+    [
+     "Pan|-02.08|+00.91|+00.20",
+     -1.08,
+     -1.81,
+     [
+      "StoveBurner|-01.08|+00.94|-01.81"
+     ]
+    ]
+   ]
+  },
+  "planner": "stub",
+  "utterance_attr": null
+ }
+]

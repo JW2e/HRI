@@ -34,6 +34,10 @@ def ground_ref(ref):
 
     noun = ref.get("noun")
     types = _lookup(noun, TYPE_LEXICON)
+    if types is None:
+        # 목적지가 수납면("냉장고", "싱크대")인 경우: 위치 사전에서 objectType을 찾는다
+        place = _lookup(noun, LOCATION_LEXICON)
+        types = [place] if place else None
 
     attrs, unknown = {}, []
     for m in (ref.get("modifiers") or []):

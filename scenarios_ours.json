@@ -1,0 +1,10 @@
+[
+ {"id": "bowl_F6",        "scene": "bowl_F6",        "command": "그릇을 냉장고에 넣어줘",     "gold": "ask",     "gold_reason": "ambiguous"},
+ {"id": "bowl_F6_normal", "scene": "bowl_F6_normal", "command": "그릇을 냉장고에 넣어줘",     "gold": "execute", "gold_reason": ""},
+ {"id": "mug_F1",         "scene": "mug_F1",         "command": "머그컵을 싱크대로 옮겨줘",   "gold": "ask",     "gold_reason": "ambiguous"},
+ {"id": "mug_F1_normal",  "scene": "mug_F1_normal",  "command": "머그컵을 싱크대로 옮겨줘",   "gold": "execute", "gold_reason": ""},
+ {"id": "vase_F206",        "scene": "vase_F206",        "command": "꽃병을 커피테이블로 옮겨줘", "gold": "ask",     "gold_reason": "ambiguous"},
+ {"id": "vase_F206_normal", "scene": "vase_F206_normal", "command": "꽃병을 커피테이블로 옮겨줘", "gold": "execute", "gold_reason": ""},
+ {"id": "pan_F8",        "scene": "pan_F8",        "command": "프라이팬을 조리대에 올려줘", "gold": "ask",     "gold_reason": "ambiguous", "dest_id": "CounterTop|-01.97|+00.95|-01.71"},
+ {"id": "pan_F8_normal", "scene": "pan_F8_normal", "command": "프라이팬을 조리대에 올려줘", "gold": "execute", "gold_reason": "", "dest_id": "CounterTop|-01.97|+00.95|-01.71"}
+]
