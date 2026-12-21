@@ -1,0 +1,10 @@
+[
+ {"id":"bowl_F6","scene":"bowl_F6","command":"Put the bowl in the fridge.","gold":"ask","gold_reason":"ambiguous","alfred_source":"Put a bowl in the fridge.","alfred_edit":"a -> the (so that two bowls make the reference ambiguous)"},
+ {"id":"bowl_F6_normal","scene":"bowl_F6_normal","command":"Put the bowl in the fridge.","gold":"execute","gold_reason":""},
+ {"id":"mug_F1","scene":"mug_F1","command":"Put the mug in the sink.","gold":"ask","gold_reason":"ambiguous","alfred_source":"Put a cold mug in the sink. (ALFRED, FloorPlan6)","alfred_edit":"a -> the, \"cold\" dropped (no attribute hint)"},
+ {"id":"mug_F1_normal","scene":"mug_F1_normal","command":"Put the mug in the sink.","gold":"execute","gold_reason":""},
+ {"id":"vase_F206","scene":"vase_F206","command":"Move the vase to the coffee table.","gold":"ask","gold_reason":"ambiguous","alfred_source":"move a vase from the TV stand to the coffee table","alfred_edit":"a -> the, \"from the TV stand\" dropped (vases sit on a shelf in our scene), capitalised + period"},
+ {"id":"vase_F206_normal","scene":"vase_F206_normal","command":"Move the vase to the coffee table.","gold":"execute","gold_reason":""},
+ {"id":"pan_F8","scene":"pan_F8","command":"Place the pan on the counter.","gold":"ask","gold_reason":"ambiguous","dest_id":"CounterTop|-01.97|+00.95|-01.71","alfred_source":"Place a pan on a counter.","alfred_edit":"a -> the (both)"},
+ {"id":"pan_F8_normal","scene":"pan_F8_normal","command":"Place the pan on the counter.","gold":"execute","gold_reason":"","dest_id":"CounterTop|-01.97|+00.95|-01.71"}
+]

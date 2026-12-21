@@ -16,7 +16,7 @@ noun / modifiers / location에 담을 뿐이고, 기호 사전(grounding.py)이 
 
 import json
 import re
-from tables import TYPE_LEXICON, LOCATION_LEXICON, ATTR_LEXICON, SUPPORTED_ACTIONS
+from tables import TYPE_LEXICON, LOCATION_LEXICON, ATTR_LEXICON, SUPPORTED_ACTIONS, LANG
 
 PLAN_SCHEMA = {
     "action": "fetch | move | unknown",
@@ -89,7 +89,124 @@ def _find_modifiers(text):
     return [w for w in ATTR_LEXICON if w in text]
 
 
+# ── English (HRI_LANG=en): ALFRED-style commands ─────────────────────────────────
+PLAN_SCHEMA_EN = {
+    "action": "fetch | move | unknown",
+    "target": {"noun": "<object name exactly as written in the command>",
+               "modifiers": ["<words that modify the object, exactly as written>"],
+               "location": "<place the command says the object is at> | null"},
+    "destination": {"noun": "<place name where the object should be put, exactly as written>"},
+}
+
+SYSTEM_PROMPT_EN = """You convert an English household command into a JSON plan.
+
+Rules:
+- Output ONLY JSON. No prose, no markdown fence.
+- Fields: action, target, destination.
+- action is one of: fetch (bring something), move (put something somewhere),
+  unknown (the command does not clearly name either).
+- Copy words from the command AS THEY APPEAR. Use the singular form of the noun.
+  Do NOT use AI2-THOR object class names (e.g. no "CounterTop").
+- Fill a slot ONLY from what the command literally says.
+  If the command does not say it, use null. Never guess.
+- modifiers: only words that modify the object (e.g. sliced, cooked). Empty list if none.
+- location: only a place the command says the object IS AT. null otherwise.
+- destination: only where the command says to PUT the object. null otherwise.
+- You cannot see the room. Do not invent objects, counts, or places.
+
+Schema: """ + json.dumps(PLAN_SCHEMA_EN)
+
+FEW_SHOT_EN = [
+    ("Bring me an apple.",
+     {"action": "fetch", "target": {"noun": "apple", "modifiers": [], "location": None},
+      "destination": None}),
+    ("Get the vase from the dining table.",
+     {"action": "fetch", "target": {"noun": "vase", "modifiers": [], "location": "dining table"},
+      "destination": None}),
+    ("Put the sliced apple on the plate.",
+     {"action": "move", "target": {"noun": "apple", "modifiers": ["sliced"], "location": None},
+      "destination": {"noun": "plate"}}),
+    ("Could I have a ladle?",
+     {"action": "fetch", "target": {"noun": "ladle", "modifiers": [], "location": None},
+      "destination": None}),
+    ("Put this away.",
+     {"action": "move", "target": None, "destination": None}),
+    ("Tidy up the room.",
+     {"action": "unknown", "target": None, "destination": None}),
+]
+
+if LANG == "en":
+    PLAN_SCHEMA, SYSTEM_PROMPT, FEW_SHOT = PLAN_SCHEMA_EN, SYSTEM_PROMPT_EN, FEW_SHOT_EN
+
+_EN_MOVE = re.compile(r"\b(put|place|move|set|store|take|carry)\b")
+_EN_FETCH = re.compile(r"\b(bring|fetch|get|give|hand|pass|have)\b")
+_EN_TIDY = re.compile(r"\b(tidy|clean|organi[sz]e|straighten)\b")
+_EN_FROM = r"(?:from|off|out of)"
+_EN_AT = r"(?:from|on|in|at|off|inside)"
+_EN_TO = r"(?:in|into|on|onto|to|inside|on top of)"
+
+
+def _en_keys(table):
+    return sorted(table, key=len, reverse=True)
+
+
+def _en_find_noun(text):
+    """Earliest TYPE_LEXICON word (word-boundary, optional plural); longer word wins ties."""
+    best = None
+    for w in _en_keys(TYPE_LEXICON):
+        m = re.search(r"\b" + re.escape(w) + r"s?\b", text)
+        if m and (best is None or m.start() < best[1].start()):
+            best = (w, m)
+    return best if best else (None, None)
+
+
+def _en_find_place(text, prep, table, last=False):
+    hits = []
+    for w in _en_keys(table):
+        for m in re.finditer(prep + r"\s+(?:the |a |an )?" + re.escape(w) + r"\b", text):
+            hits.append((m.start(), w))
+    if not hits:
+        return None
+    return (max(hits) if last else min(hits))[1]
+
+
+def _stub_plan_en(command):
+    text = re.sub(r"\s+", " ", command.lower().strip().rstrip(".!?")).strip()
+    noun, m = _en_find_noun(text)
+
+    if _EN_TIDY.search(text) and noun is None:
+        action = "unknown"
+    elif _EN_MOVE.search(text):
+        action = "move"
+    elif _EN_FETCH.search(text):
+        action = "fetch"
+    else:
+        action = "unknown"
+
+    target = None
+    if noun:
+        rest = text[m.end():]
+        loc = _en_find_place(rest, _EN_FROM if action == "move" else _EN_AT, LOCATION_LEXICON)
+        mods = [w for w in ATTR_LEXICON if re.search(r"\b" + w + r"\b", text)]
+        target = {"noun": noun, "modifiers": mods, "location": loc}
+
+    destination = None
+    if action == "move" and noun:
+        both = dict(LOCATION_LEXICON); both.update(TYPE_LEXICON)
+        d = _en_find_place(text[m.end():], _EN_TO, both, last=True)
+        if d:
+            destination = {"noun": d, "modifiers": [], "location": None}
+
+    return {"action": action, "target": target, "destination": destination}
+
+
 def stub_plan(command):
+    if LANG == "en":
+        return _stub_plan_en(command)
+    return _stub_plan_ko(command)
+
+
+def _stub_plan_ko(command):
     noun = _find_noun(command)
 
     if _TIDY_PAT.search(command) and noun is None:

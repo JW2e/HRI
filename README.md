@@ -1,3 +1,48 @@
+# Why Am I Asking? — 영어 되묻기 실험
+
+같은 장면에서 로봇이 같은 명령을 받고 되물을 때, 장면에서 확인한 근거를 설명하는지에 따라 발화를 비교한다. 이 브랜치에는 최종 보고서의 영어 Plain·Grounded 조건을 생성하는 코드와 영상 제작에 사용한 판정 로그가 있다.
+
+## 실험 조건
+
+| 조건 | 꽃병 시나리오의 실제 발화 |
+| --- | --- |
+| Plain | Sorry, I'm not sure what you meant. Could you clarify? |
+| Grounded | Sorry, there are two vases here, so I'm not sure which one you meant. Could you tell me which one? |
+
+영어 명령은 규칙 기반 파서(`stub`)로 처리한다. 검증기는 사전에서 대상 타입을 찾고 장면의 후보 수를 확인한다. 후보가 둘이면 `unique = UNKNOWN`이므로 되묻는다. Grounded는 후보 수와 물체 이름을 영어 템플릿에 넣는다. 속성 차이를 설명하는 발화는 영어 실험에서 사용하지 않는다.
+
+## 판정과 발화 재현
+
+프로젝트 루트에서 실행한다. 저장된 장면 JSON을 사용하므로 이 단계에서는 시뮬레이터를 실행하거나 LLM을 내려받을 필요가 없다.
+
+```bash
+HRI_LANG=en python3 run_ours.py --planner stub --scenarios scenarios_ours_en.json
+```
+
+그릇·머그·꽃병·팬의 모호한 장면 4개에서는 `ask`, 후보를 하나로 줄인 정상 변형 4개에서는 `execute`가 기대된다. 원본 로그에서 판정과 사유는 각각 8/8이다. 실행 시 새 로그의 경로가 출력된다. [영상 제작에 사용한 기준 로그](results_en/logs/run_ours_stub_20261201_090301.json)
+
+## 영상 생성
+
+AI2-THOR와 그래픽 디스플레이가 준비된 렌더링 환경에서 실행한다. 서버에서 Xvfb 래퍼로 AI2-THOR를 실행하는 경우 아래 Python 명령을 같은 환경에서 실행한다.
+
+```bash
+HRI_LANG=en python3 video_engine.py --log results_en/logs/run_ours_stub_20261201_090301.json --outdir videos
+```
+
+엔진은 시나리오마다 시뮬레이션 프레임을 캐시에 저장하고 같은 프레임에 두 조건의 자막을 각각 합성한다. `--only vase_F206`으로 한 장면만 생성할 수 있다. 첫 정지 구간의 길이는 `HRI_NI`로 지정한다(8 fps, 기본 8프레임). 3초 버전은 `HRI_NI=24`를 사용한다. 팬·꽃병의 경로와 카메라 설정은 [cfg_override](cfg_override)에 있다.
+
+## 구현과 자료
+
+- [영어 시나리오](scenarios_ours_en.json) · [저장된 장면](scenes) · [실험 실행](run_ours.py)
+- [계획 생성](llm_plan.py) · [접지](grounding.py) · [기호 검증](verifier.py)
+- [영어 사전과 발화 템플릿](lang_en.py) · [발화 생성](utterance.py) · [영상 합성](video_engine.py)
+
+---
+
+## 초기 한국어 파이프라인 및 개발 기록
+
+아래는 초기 버전의 설계와 개발 과정을 보존한 기록이다. 영어 실험 재현에는 위의 명령과 기준 로그를 사용한다.
+
 # HRI 파이프라인 뼈대
 
 명령 → plan → 기호적 검증 → 분기 → 두 조건 발화 → 로그

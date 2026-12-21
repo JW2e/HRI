@@ -156,3 +156,22 @@ def describe_state(attr, val, label):
 
 
 UTTERANCE_ATTR = "여기에 {a#과} {b#이} 있어서 어느 것을 말씀하시는지 확인하지 못했어요. 어느 {label}인지 알려 주시겠어요?"
+
+
+# ── language switch ─────────────────────────────────────────────────────────────
+# HRI_LANG=en  -> English lexicons / utterance templates from lang_en.py (ALFRED-style commands)
+# default (ko) -> everything above, unchanged.
+import os as _os
+LANG = _os.environ.get("HRI_LANG", "ko")
+
+
+def num_word(n):
+    return n
+
+
+def place_label(names):
+    return label_ko(names)
+
+
+if LANG == "en":
+    from lang_en import *  # noqa: F401,F403  (overrides the names above)

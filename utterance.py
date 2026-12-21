@@ -12,7 +12,7 @@ grounded 문장은 LLM이 생성하지 않는다. 술어 평가 결과에서 기
 """
 
 import re
-from tables import UTTERANCE, UTTERANCE_ATTR, attach_josa, label_ko, describe_state
+from tables import UTTERANCE, UTTERANCE_ATTR, attach_josa, label_ko, describe_state, LANG, num_word, place_label
 
 _FIELD = re.compile(r"\{(\w+)(?:#(\w+))?\}")
 
@@ -43,14 +43,20 @@ def make_utterances(issue):
 
     fields = {
         "label": label_ko(issue.get("types") or []),
-        "n": issue.get("n", len(issue.get("witness", []))),
-        "place": label_ko(issue["place"]) if issue.get("place") else "",
+        "n": num_word(issue.get("n", len(issue.get("witness", [])))),
+        "place": place_label(issue["place"]) if issue.get("place") else "",
         "term": issue.get("term") or "",
     }
     return render(tpl["plain"], fields), render(tpl["grounded"], fields)
 
 
 def make_attr_utterance(issue):
+    if LANG == "en":  # attribute condition is a Korean-only pilot
+        return None
+    return _make_attr_utterance_ko(issue)
+
+
+def _make_attr_utterance_ko(issue):
     """후보가 서로 다른 속성(differs_on)을 짚는 문장. 검증기가 근거를 주지 않으면 None."""
     d = (issue or {}).get("differs_on")
     if not d or issue.get("reason") != "ambiguous":

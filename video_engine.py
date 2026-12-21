@@ -19,11 +19,18 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W = 720          # 시뮬레이터 해상도
 O = 720          # 출력 해상도
 FPS = 8
-NI = 8          # 첫 장면 정지(명령 읽는 시간)
+NI = int(__import__('os').environ.get('HRI_NI', '8'))          # 첫 장면 정지(명령 읽는 시간)
 NH = 48          # 도착 후 되묻기 문장을 보여주는 구간
 ZMAX = 1.8
 FONTS = ['/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf', '/usr/share/fonts/truetype/nanum/NanumGothic.ttf']
 FP = next((f for f in FONTS if os.path.exists(f)), None)
+
+# caption / badge language (HRI_LANG=en -> English)
+_EN = os.environ.get('HRI_LANG', 'ko') == 'en'
+P_CMD = 'Command: ' if _EN else '명령: '
+P_BOT = 'Robot: ' if _EN else '로봇: '
+B_3P = '3rd-person (observer)' if _EN else '3인칭 (관찰)'
+B_1P = '1st-person (robot view)' if _EN else '1인칭 (로봇 시점)'
 
 # 시나리오별 설정: 기존 스크립트의 값을 그대로 옮김
 #   dist=(최소, 최대, 목표) 후보 중간점까지 로봇 거리 범위 / hors=시도할 카메라 각도 / yoff=후보 위 하이라이트 높이
@@ -39,6 +46,14 @@ CFG = {
                    tp_fixed=(-0.75, 0.62), reheat='StoveKnob|-01.11|+01.10|-01.98', steam=True,
                    vis_start=False, bad_start=(-1, -2)),
 }
+
+# per-scenario overrides: cfg_override/<sid>.json  (lets several people tune different scenarios without editing this file)
+_OV_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cfg_override')
+for _sid in CFG:
+    _p = os.path.join(_OV_DIR, _sid + '.json')
+    if os.path.exists(_p):
+        for _k, _v in json.load(open(_p, encoding='utf-8')).items():
+            CFG[_sid][_k] = tuple(_v) if isinstance(_v, list) else _v
 
 T0 = time.time()
 
@@ -205,6 +220,17 @@ def _simulate(c, sid, cfg, seed, rec_cands, cache, scene_setup):
         raise RuntimeError('구도를 찾지 못함')
     _, FPOS, FYAW, FHOR, _, _ = fb
     log('best framing', round(fb[0], 3), 'yaw', round(FYAW), 'hor', FHOR)
+    # optional manual override of the final pose: cfg final=[kx,kz] (grid key = round(x*4), round(z*4)), final_yaw, final_hor
+    if cfg.get('final'):
+        _fk = tuple(cfg['final']); _rk = {key(p): p for p in R}
+        if _fk not in _rk:
+            raise RuntimeError('final cell not reachable: %s' % (_fk,))
+        FPOS = _rk[_fk]
+        if cfg.get('final_yaw') is not None:
+            FYAW = float(cfg['final_yaw'])
+        if cfg.get('final_hor') is not None:
+            FHOR = cfg['final_hor']
+        log('final pose override', _fk, 'yaw', round(FYAW), 'hor', FHOR)
 
     # --- 격자 경로 (0.25m, 여유 공간이 큰 길 선호) ---
     node = {key(p): p for p in R}
@@ -235,6 +261,12 @@ def _simulate(c, sid, cfg, seed, rec_cands, cache, scene_setup):
             scored.append((nv - 50, k, y0))
     scored.sort(reverse=True)
     log('start candidates', [(t[0], steps[t[1]]) for t in scored])
+    if cfg.get('start'):
+        _sk = tuple(cfg['start'])
+        if _sk not in node:
+            raise RuntimeError('start cell not reachable: %s' % (_sk,))
+        scored = [(0, _sk, math.degrees(math.atan2(mid[0] - node[_sk]['x'], mid[1] - node[_sk]['z'])) % 360)]
+        log('start override', _sk)
     # NOTE: 기존 스크립트(mug/vase/bowl)는 (보이는 물체 수 - 50*둘다보임) 의 내림차순. 위 nv 계산은 그 부호를 따른다.
 
     c.step(action='AddThirdPartyCamera', position=TPINFO['pos'], rotation=TPINFO['rot'], fieldOfView=100)
@@ -269,6 +301,28 @@ def _simulate(c, sid, cfg, seed, rec_cands, cache, scene_setup):
         return True
 
     def plan(k0):
+        if not cfg.get('waypoints'):
+            return plan_seg(k0, fk)
+        pts = [k0] + [tuple(w) for w in cfg['waypoints']] + [fk]
+        full = [k0]
+        for u, v in zip(pts[:-1], pts[1:]):
+            seg = seg_path(u, v)
+            if seg is None:
+                return None
+            full += seg[1:]
+        return full
+
+    def seg_path(u, v):
+        # straight line along a grid row/column when every cell is walkable; otherwise shortest path
+        if u[0] == v[0] or u[1] == v[1]:
+            n = max(abs(u[0] - v[0]), abs(u[1] - v[1]))
+            sx = (v[0] > u[0]) - (v[0] < u[0]); sz = (v[1] > u[1]) - (v[1] < u[1])
+            cells = [(u[0] + sx * i, u[1] + sz * i) for i in range(n + 1)]
+            if all(c in node for c in cells) and all((cells[i], cells[i + 1]) not in blocked for i in range(n)):
+                return cells
+        return plan_seg(u, v)
+
+    def plan_seg(k0, fk):
         d2 = {k0: 0.0}; pv = {}; hq = [(0.0, k0)]
         while hq:
             dd, k = heapq.heappop(hq)
@@ -409,6 +463,11 @@ def compose(sid, cache, cmd_text, ask_text, out_mp4, hl=True):
     meta = json.load(open(os.path.join(cache, sid + '_sim.json')))
     F1, F3, UVB, order = d['F1'], d['F3'], d['UVB'], [int(x) for x in d['order']]
     ARR = meta['arrival']; uv = meta['final_uv']
+    # trim idle frames the robot spends standing still before walking (command stays NI frames = 1 s, then the robot moves)
+    k_idle = 0
+    while k_idle < len(order) - 1 and order[k_idle] == order[0]:
+        k_idle += 1
+    order = order[k_idle:]; ARR = max(ARR - k_idle, 0)
     mu = ((uv[0][0] + uv[1][0]) / 2, (uv[0][1] + uv[1][1]) / 2) if None not in uv else (0.5, 0.5)
     # 타임라인: (프레임 번호, 구간, 구간 내 순번)
     tl = [(order[0], '3p', -1)] * NI + [(o, '3p' if i < ARR else '1p', -1) for i, o in enumerate(order)] \
@@ -417,22 +476,22 @@ def compose(sid, cache, cmd_text, ask_text, out_mp4, hl=True):
     for t, (fi, ph, k) in enumerate(tl):
         if ph == '3p':
             im = Image.fromarray(F3[fi]).resize((O, O), Image.LANCZOS).convert('RGBA')
-            caption(im, '명령: ' + cmd_text); badge(im, '3인칭 (관찰)')
+            caption(im, P_CMD + cmd_text); badge(im, B_3P)
         else:
-            z = 1.0 if k < 0 else 1.0 + (ZMAX - 1.0) * min(1.0, (k + 1) / 8.0)
+            z = 1.0 if k < 0 else 1.0 + (cfg.get('zmax', ZMAX) - 1.0) * min(1.0, (k + 1) / 8.0)
             Sz = W / z
             x0 = min(max(mu[0] * W - Sz / 2, 0), W - Sz); y0 = min(max(mu[1] * W - Sz / 2, 0), W - Sz)
             im = Image.fromarray(F1[fi]).crop((int(x0), int(y0), int(x0 + Sz), int(y0 + Sz))).resize((O, O), Image.LANCZOS)
             if cfg.get('steam'):
-                im = steam(im, UVB[fi], x0, y0, Sz, t)
+                im = steam(im, UVB[fi], x0, y0, Sz, t - (NI - 8))
             im = im.convert('RGBA')
             if ph == 'hold' and hl and None not in uv:
                 dd = ImageDraw.Draw(im, 'RGBA')
                 for q in uv:
                     x, y, rr = (q[0] * W - x0) / Sz * O, (q[1] * W - y0) / Sz * O, 0.045 * W * O / Sz
                     dd.ellipse([x - rr, y - rr, x + rr, y + rr], outline=(255, 220, 0, 255), width=max(3, O // 150))
-            caption(im, ('로봇: ' + ask_text) if ph == 'hold' else ('명령: ' + cmd_text))
-            badge(im, '1인칭 (로봇 시점)')
+            caption(im, (P_BOT + ask_text) if ph == 'hold' else (P_CMD + cmd_text))
+            badge(im, B_1P)
         out.append(np.array(im.convert('RGB')))
     imageio.mimsave(out_mp4, out, fps=FPS, quality=8, macro_block_size=1)
     imageio.imwrite(out_mp4.replace('.mp4', '_last.png'), out[-1])
@@ -449,6 +508,7 @@ def main():
     ap.add_argument('--only', default='')
     ap.add_argument('--resim', action='store_true')
     ap.add_argument('--no-hl', action='store_true')
+    ap.add_argument('--hl', action='store_true', help='draw yellow circles on the two candidates (off by default)')
     ap.add_argument('--outdir', default='videos')
     ap.add_argument('--cache', default='sim_cache')
     a = ap.parse_args()
@@ -469,7 +529,7 @@ def main():
             assert set(sim['candidates']) == set(sm['candidates']), '캐시와 로그의 후보가 다름: 다시 시뮬레이션 필요(--resim)'
         for cond, txt in [(c, rec.get(f)) for c, f in (('plain', 'utterance_plain'), ('grounded', 'utterance_grounded'), ('attr', 'utterance_attr')) if rec.get(f)]:
             out = os.path.join(a.outdir, '%s_%s.mp4' % (sid, cond))
-            n = compose(sid, a.cache, rec['command'], txt, out, hl=not a.no_hl)
+            n = compose(sid, a.cache, rec['command'], txt, out, hl=a.hl and not a.no_hl)
             log('video', out, n, 'frames')
         json.dump(dict(id=sid, log=os.path.basename(a.log), planner=rec.get('planner'), command=rec['command'],
                        decision=rec['decision'], issue_reason=rec.get('issue_reason'), witness=rec.get('witness'),
